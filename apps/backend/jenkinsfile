@@ -1,0 +1,142 @@
+pipeline {
+  agent any
+ 
+  environment {
+    NODE_VERSION = '20.11.1'
+    APP_PORT     = '3100'        // ephemeral port for smoke test
+    APP_HOST     = '127.0.0.1'
+  }
+ 
+  options {
+    timestamps()
+    ansiColor('xterm')
+    buildDiscarder(logRotator(numToKeepStr: '20', artifactNumToKeepStr: '10'))
+  }
+ 
+  stages {
+ 
+    stage('Checkout') {
+      steps {
+        checkout scm
+        sh 'echo "Branch: ${BRANCH_NAME:-unknown}"'
+        sh 'ls -la'
+      }
+    }
+ 
+    stage('Setup Node (nvm)') {
+      steps {
+        sh '''
+          # Install nvm locally to workspace (no admin required)
+          export NVM_DIR="$WORKSPACE/.nvm"
+          mkdir -p "$NVM_DIR"
+          curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+          . "$NVM_DIR/nvm.sh"
+          nvm install ${NODE_VERSION}
+          nvm use ${NODE_VERSION}
+          node -v
+          npm -v
+          # Persist PATH for later stages
+          echo "export NVM_DIR=$NVM_DIR"        >  .nvmrc_env
+          echo ". \\\"$NVM_DIR/nvm.sh\\\""      >> .nvmrc_env
+          echo "nvm use ${NODE_VERSION}"        >> .nvmrc_env
+        '''
+      }
+    }
+ 
+    stage('Install deps') {
+      steps {
+        sh '''
+          . ./.nvmrc_env
+          if [ -f package-lock.json ]; then
+            echo "Using npm ci (lockfile found)"
+            npm ci
+          else
+            echo "No lockfile. Using npm install"
+            npm install
+          fi
+        '''
+      }
+    }
+ 
+    // If you later add scripts like "lint" or "test", uncomment these:
+    // stage('Lint') {
+    //   steps {
+    //     sh '. ./.nvmrc_env && npm run lint'
+    //   }
+    // }
+    //
+    // stage('Unit tests') {
+    //   steps {
+    //     sh '. ./.nvmrc_env && npm test -- --ci'
+    //   }
+    //   post {
+    //     always {
+    //       junit allowEmptyResults: true, testResults: '**/junit*.xml, **/jest-junit*.xml'
+    //     }
+    //   }
+    // }
+ 
+    stage('Build (no-op for now)') {
+      steps {
+        sh '''
+          . ./.nvmrc_env
+          # If you later add a build step (e.g., tsc), invoke it here:
+          echo "No build step defined in package.json. Skipping."
+        '''
+      }
+    }
+ 
+    stage('Smoke test (start & probe)') {
+      steps {
+        // Start the app in background on a known port and probe it.
+        // Adjust /health if your route is different (or comment the curl out).
+        sh '''
+          . ./.nvmrc_env
+          export PORT=${APP_PORT}
+          node src/index.js > app.log 2>&1 &
+          APP_PID=$!
+          echo "Started app (pid=$APP_PID) on ${APP_HOST}:${APP_PORT}"
+          # Wait for it to be ready (retry for ~10s)
+          for i in $(seq 1 20); do
+            sleep 0.5
+            curl -fsS "http://${APP_HOST}:${APP_PORT}/health" && READY=1 && break || true
+          done
+          if [ "${READY:-0}" -ne 1 ]; then
+            echo "App did not become ready on /health. Showing last logs:"; tail -n 200 app.log; kill $APP_PID || true
+            exit 1
+          fi
+          echo "Healthcheck OK"
+          kill $APP_PID || true
+        '''
+      }
+    }
+ 
+    stage('Package artifact') {
+      steps {
+        sh '''
+          mkdir -p dist_package
+          tar -czf dist_package/backend-${BRANCH_NAME:-build}-${BUILD_NUMBER}.tar.gz \
+            package.json package-lock.json src/ .env.example || true
+        '''
+      }
+      post {
+        success {
+          archiveArtifacts artifacts: 'dist_package/*.tar.gz', fingerprint: true
+        }
+      }
+    }
+  }
+ 
+  post {
+    success {
+      echo '✅ Backend pipeline finished successfully.'
+    }
+    failure {
+      echo '❌ Backend pipeline failed. See console output for details.'
+      script {
+        // Print last lines of log if present to ease debugging
+        sh 'test -f app.log && { echo "--- app.log (tail) ---"; tail -n 200 app.log; } || true'
+      }
+    }
+  }
+}

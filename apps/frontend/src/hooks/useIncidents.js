@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { api } from '../api/client';
 import { buildMockIncidents, paginate, searchIncidents, sortByDate } from '../mocks/helpers';
 
-const useMock = true;            // 👈 turn ON mock mode here
+const useMock = false;            // 👈 turn ON mock mode here
 const DEFAULT_PAGE_SIZE = 20;
 
 export function useIncidents() {

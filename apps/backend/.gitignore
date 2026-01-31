@@ -1,0 +1,53 @@
+# =========================
+# Node.js
+# =========================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# =========================
+# Environment variables
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# OS / Editor
+# =========================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# =========================
+# Build / Runtime artifacts
+# =========================
+dist/
+build/
+coverage/
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+
+# =========================
+# Docker
+# =========================
+.dockerignore
+
+# =========================
+# Prisma (future-proof)
+# =========================
+prisma/dev.db
+prisma/*.db
+prisma/migrations/*/migration_lock.toml
+
+# =========================
+# Temporary / cache
+# =========================
+.tmp/
+.cache/

@@ -3,7 +3,7 @@ import { api } from '../api/client';
 import { buildMockLogs, paginate, buildMockIncidents } from '../mocks/helpers';
 
 // 👇 Turn mock mode ON while backend is not ready
-const useMock = true;
+const useMock = false;
 const DEFAULT_PAGE_SIZE = 30;
 
 export function useLogs(incidentId) {
