@@ -1,0 +1,13 @@
+# apps/web/.dockerignore
+node_modules
+dist
+.git
+.gitignore
+Dockerfile
+docker-compose*
+npm-debug.log*
+pnpm-lock.yaml
+.vscode
+.env
+*.local
+.DS_Store

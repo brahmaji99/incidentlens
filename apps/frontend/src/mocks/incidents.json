@@ -1,0 +1,12 @@
+[
+  { "id": "inc_0001", "title": "API Latency Spike", "severity": "P1", "status": "open", "description": "P99 latency over 3s in us-east-1", "source": "apigw", "createdAt": "2026-01-28T08:12:45.000Z" },
+  { "id": "inc_0002", "title": "Database Connection Saturation", "severity": "P2", "status": "ack", "description": "Aurora writer connection pool > 90%", "source": "aurora", "createdAt": "2026-01-29T06:31:10.000Z" },
+  { "id": "inc_0003", "title": "OpenSearch Indexing Delay", "severity": "P2", "status": "open", "description": "Bulk indexing lag ~5m", "source": "ingestor", "createdAt": "2026-01-30T04:13:00.000Z" },
+  { "id": "inc_0004", "title": "ALB 5xx Surge", "severity": "P1", "status": "open", "description": "5xx > 3% across two AZs", "source": "alb", "createdAt": "2026-01-30T09:20:00.000Z" },
+  { "id": "inc_0005", "title": "Worker Queue Backlog", "severity": "P3", "status": "resolved", "description": "SQS backlog > 150k", "source": "worker", "createdAt": "2026-01-27T03:20:00.000Z" },
+  { "id": "inc_0006", "title": "Cache Miss Spike", "severity": "P3", "status": "ack", "description": "Redis misses > 40%", "source": "cache", "createdAt": "2026-01-29T14:42:00.000Z" },
+  { "id": "inc_0007", "title": "Disk Space Warning", "severity": "P3", "status": "open", "description": "ECS task ephemeral storage > 85%", "source": "ecs", "createdAt": "2026-01-31T06:12:00.000Z" },
+  { "id": "inc_0008", "title": "GuardDuty Finding: Reconnaissance", "severity": "P2", "status": "ack", "description": "Unusual port probing detected", "source": "security", "createdAt": "2026-01-31T07:05:00.000Z" },
+  { "id": "inc_0009", "title": "Akamai Edge Errors", "severity": "P2", "status": "open", "description": "Edge POP error rise in APAC", "source": "cdn", "createdAt": "2026-01-31T07:40:00.000Z" },
+  { "id": "inc_0010", "title": "Secrets Rotation Due", "severity": "P3", "status": "open", "description": "Secrets older than policy (90d)", "source": "secops", "createdAt": "2026-01-25T09:10:00.000Z" }
+]

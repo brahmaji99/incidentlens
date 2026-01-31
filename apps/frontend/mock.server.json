@@ -1,0 +1,9 @@
+{
+  "incidents": [
+    { "id": "inc_0001", "title": "API Latency Spike", "severity": "P1", "status": "open", "createdAt": "2026-01-28T08:12:45.000Z" },
+    { "id": "inc_0002", "title": "Database Connection Saturation", "severity": "P2", "status": "ack", "createdAt": "2026-01-29T06:31:10.000Z" }
+  ],
+  "logs": [
+    { "id": "log_0001", "incidentId": "inc_0001", "level": "ERROR", "message": "Timeout /v1/orders", "timestamp": "2026-01-31T07:50:00.000Z" }
+  ]
+}
